@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grill-Me: 모의 면접 스톱워치 및 답변 저장 서비스</title>
+  <!-- Google Fonts: Inter & Nanum Gothic Coding / Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar: Interview Archive -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-emoji">🎙️</span>
+        <div class="logo-text">
+          <h1>Grill-Me</h1>
+          <p>모의 면접 보관소</p>
+        </div>
+      </div>
+      
+      <div class="sidebar-content">
+        <h2 class="section-title">연습 기록장 (<span id="archive-count">0</span>)</h2>
+        <div class="archive-list" id="archive-list">
+          <!-- History items will be inserted dynamically here -->
+          <div class="empty-archive">
+            <p>아직 저장된 기록이 없습니다.</p>
+            <span>첫 연습을 시작해 보세요!</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      
+      <!-- Stage 1: Category Selection & Custom Questions -->
+      <section id="stage-select" class="stage-pane active">
+        <div class="welcome-header">
+          <h2>면접 직무 카테고리 선택</h2>
+          <p>준비하시는 직무를 선택하여 실전 면접 질문을 뽑아보세요.</p>
+        </div>
+
+        <div class="category-grid">
+          <button class="category-card" data-category="IT 개발">
+            <div class="card-icon">💻</div>
+            <h3>IT 개발</h3>
+            <p>기술 면접 및 개발 직군 기본 질문</p>
+          </button>
+          
+          <button class="category-card" data-category="마케팅">
+            <div class="card-icon">📈</div>
+            <h3>마케팅</h3>
+            <p>시장 분석, 전략 기획 및 직무 질문</p>
+          </button>
+          
+          <button class="category-card" data-category="경영지원">
+            <div class="card-icon">🤝</div>
+            <h3>경영지원</h3>
+            <p>인사, 회계, 기획 및 기본 인성 질문</p>
+          </button>
+        </div>
+
+        <!-- Custom Question Manager -->
+        <div class="custom-questions-section">
+          <div class="section-header">
+            <h4>나만의 질문 추가하기</h4>
+            <span class="tip-text">선택한 카테고리에 질문이 추가됩니다.</span>
+          </div>
+          <div class="custom-input-group">
+            <input type="text" id="custom-question-input" placeholder="추가할 면접 질문을 입력해 주세요. (예: 협업 중 갈등 해결 사례)" />
+            <button id="btn-add-question" class="btn btn-secondary">질문 추가</button>
+          </div>
+          <div class="question-list-preview" id="question-list-preview">
+            <!-- Questions of the selected category will be listed here -->
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <button id="btn-goto-draw" class="btn btn-primary" disabled>질문 뽑기 화면으로 이동</button>
+        </div>
+      </section>
+
+      <!-- Stage 2: Question Draw -->
+      <section id="stage-draw" class="stage-pane">
+        <div class="stage-header">
+          <button class="btn-back" onclick="goToStage('select')">← 직무 변경</button>
+          <span class="active-category-badge" id="active-category-name">IT 개발</span>
+        </div>
+
+        <div class="question-draw-card">
+          <div class="card-glow"></div>
+          <div class="question-container">
+            <p class="question-placeholder" id="draw-placeholder">아래 버튼을 눌러 질문을 뽑아주세요.</p>
+            <h3 class="question-text" id="drawn-question-text" style="display: none;"></h3>
+          </div>
+          <button id="btn-draw-question" class="btn btn-accent btn-large">질문 무작위 뽑기 🎲</button>
+        </div>
+
+        <div class="stage-footer">
+          <button id="btn-start-interview" class="btn btn-primary btn-large" style="display: none;">답변 시작 🎙️</button>
+        </div>
+      </section>
+
+      <!-- Stage 3: Recording & Countdown Timer -->
+      <section id="stage-record" class="stage-pane">
+        <div class="record-header">
+          <span class="live-indicator">● RECORDING</span>
+          <span class="active-category-badge" id="recording-category-name">IT 개발</span>
+        </div>
+
+        <div class="recording-card">
+          <h2 class="recording-question" id="recording-question-text">우리 회사에 지원하게 된 동기는 무엇인가요?</h2>
+          
+          <div class="timer-wrapper">
+            <svg class="timer-progress-svg" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" class="bg-circle"></circle>
+              <circle cx="50" cy="50" r="45" class="progress-circle" id="timer-progress-bar"></circle>
+            </svg>
+            <div class="timer-text" id="timer-countdown">60</div>
+            <div class="timer-subtext">남은 시간 (초)</div>
+          </div>
+
+          <div class="voice-wave-container">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <button id="btn-stop-recording" class="btn btn-danger btn-large">답변 완료 ✓</button>
+        </div>
+      </section>
+
+      <!-- Stage 4: Playback & Feedback -->
+      <section id="stage-feedback" class="stage-pane">
+        <div class="feedback-header">
+          <h2>내 답변 분석 및 자가 피드백</h2>
+          <p>방금 녹음한 답변을 다시 듣고 개선할 점을 작성해 보세요.</p>
+        </div>
+
+        <div class="feedback-container">
+          <!-- Question review -->
+          <div class="question-review-box">
+            <span class="label">질문</span>
+            <p id="feedback-question-text">질문 내용</p>
+          </div>
+
+          <!-- Audio Player Card -->
+          <div class="audio-player-card">
+            <audio id="audio-element" style="display: none;"></audio>
+            
+            <div class="player-controls">
+              <button id="player-btn-play" class="player-btn">
+                <span class="play-icon">▶</span>
+              </button>
+              
+              <div class="player-timeline">
+                <span class="time-display" id="player-current-time">00:00</span>
+                <input type="range" id="player-progress" class="player-slider" value="0" max="100">
+                <span class="time-display" id="player-total-time">00:00</span>
+              </div>
+              
+              <div class="player-volume">
+                <span class="volume-icon">🔊</span>
+                <input type="range" id="player-volume-slider" class="player-slider volume-slider" min="0" max="1" step="0.1" value="0.8">
+              </div>
+            </div>
+          </div>
+
+          <!-- Self Feedback Form -->
+          <div class="feedback-form">
+            <label for="feedback-textarea">자가 피드백 작성</label>
+            <textarea id="feedback-textarea" placeholder="제한 시간 내에 핵심을 말했나요? 말습관(어, 음, 그러니까 등)은 어땠나요? 개선하고 싶은 점을 메모해 보세요."></textarea>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <button id="btn-retry" class="btn btn-secondary">다시 연습하기 ↺</button>
+          <button id="btn-save-record" class="btn btn-success btn-large">연습 기록 저장 💾</button>
+        </div>
+      </section>
+
+      <!-- Archive View Detail Modal -->
+      <div id="archive-detail-modal" class="modal">
+        <div class="modal-content glass">
+          <div class="modal-header">
+            <h3 id="modal-category">IT 개발</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="modal-question-box">
+              <span class="label">질문</span>
+              <p id="modal-question"></p>
+            </div>
+            
+            <div class="modal-date-box">
+              <span class="label">연습 일시</span>
+              <p id="modal-date"></p>
+            </div>
+
+            <!-- Modal Audio Player -->
+            <div class="audio-player-card">
+              <audio id="modal-audio-element" style="display: none;"></audio>
+              
+              <div class="player-controls">
+                <button id="modal-player-btn-play" class="player-btn">
+                  <span class="play-icon">▶</span>
+                </button>
+                
+                <div class="player-timeline">
+                  <span class="time-display" id="modal-player-current-time">00:00</span>
+                  <input type="range" id="modal-player-progress" class="player-slider" value="0" max="100">
+                  <span class="time-display" id="modal-player-total-time">00:00</span>
+                </div>
+                
+                <div class="player-volume">
+                  <span class="volume-icon">🔊</span>
+                  <input type="range" id="modal-player-volume-slider" class="player-slider volume-slider" min="0" max="1" step="0.1" value="0.8">
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-feedback-box">
+              <span class="label">작성한 자가 피드백</span>
+              <p id="modal-feedback"></p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-modal-delete" class="btn btn-danger">기록 삭제 🗑️</button>
+            <button class="btn btn-secondary" onclick="closeModal()">닫기</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
